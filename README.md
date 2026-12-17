@@ -1,46 +1,55 @@
-# cpp-timeline · C++ 原生构建
+# cpp-tbox-compare
 
-沿 [cpp-tbox 第 2 笔](https://github.com/cpp-main/cpp-tbox/commit/b41d72a9de73922549a864f54a719bfbed935f3d) 的提交顺序，观察一条日志如何采集调用位置、传递等级并输出。第 2 笔仅有日志声明，接收器由示例提供。
+从 [cpp-tbox](https://github.com/cpp-main/cpp-tbox) 的日志接口开始，逐笔看 C++ 如何演进，用 Rust 实现同一功能，再用一组输入核对两端行为。阶段编号来自上游的固定提交顺序，个人学习进度以 main 为准。
 
-[另一种语言的同期实现](https://github.com/liuyuyan6100/rust-timeline/tree/stage-0002) · [编译与交叉部署](BUILD.md)
+| 目录 | 从哪里开始 |
+|---|---|
+| [timeline](timeline/) | 读 C++ 原始头文件、示例接收器和 [GNU Make 编译规则](timeline/mk/exe_common.mk) |
+| [rust-timeline](rust-timeline/) | 读 Rust 的 [Record 与 Sink](rust-timeline/src/log.rs)、Cargo 配置和示例 |
+| [tests](tests/) | 跑同一组输入，比较两种程序实际打印的日志 |
 
-## 本机实验
+## 第一次运行
 
-在 Linux 或 WSL 使用 GNU Make、Python 3.9+、GNU coreutils 和支持 C++11 的 g++。本机实验不需要树莓派，构建无需下载第三方源码。
+使用 Linux 或 WSL、GNU Make 4.2+、GNU coreutils、支持 C++11 的 g++、Python 3.9+ 和支持 v4 锁文件的 Rust 稳定工具链。工具放在 PATH 即可。项目没有第三方 Rust 包依赖。
 
 ```bash
-make objects       # 编译 4 个对象文件
-make link          # 链接 3 个可执行程序
-make compile       # 未改输入时无重编
-make test-incremental
-make run
+git clone https://github.com/liuyuyan6100/cpp-tbox-compare.git
+cd cpp-tbox-compare
 make test
-.build/native/stage-2/compare levels
-.build/native/stage-2/info levels
 ```
 
-运行示例时，先看到 origin，再看到 relay，两条日志正文均为 value=7。两个 levels 命令都应输出 Info、Debug、Trace。
+`make compare` 编译两端并做跨语言测试。`make test` 另跑各自的测试和 C++ 增量编译实验。要看一次调用的原始输出，执行 `make run`。预期依次出现 origin、relay，正文都是 value=7。
 
-## 阅读顺序
+```bash
+make -C timeline objects       # C++ 只编译对象
+make -C timeline link          # C++ 按依赖链接
+make -C rust-timeline test     # Rust 默认和关闭默认特性的两组测试
+```
 
-先读 [日志头文件](base/include/tbox/log.h)，再读 [调用点](demo/compare.cpp) 和 [接收器](demo/receiver.cpp)。
+另有可选的 `make pi`。须另备 ARM64 交叉工具链和 Rust 目标标准库。两边均支持通过 TOOLCHAIN_DIR 指定工具链。根目录任务不连接设备，部署需在各子工程显式指定 SSH 主机。
 
-构建从 [顶层 Makefile](Makefile) 进入 [demo/Makefile](demo/Makefile)，再复用 [对象及链接规则](mk/exe_common.mk)。compare 和 info 分别编译入口，三个程序共享 receiver.o。可读 `.build/native/stage-2/obj/compare.o.d` 查看头文件依赖。
+## 如何接着学
 
-| 修改 | 重新编译 | 重新链接 |
+日常改动在 main 或自己的学习分支完成。每笔一起提交 C++、Rust、测试和笔记。完成一笔后再为自己的结果打阶段标签。参考标签是独立核对点，不代表学习者完成了对应练习。
+
+| 版本 | 训练目标 | 默认版与 info 版的 levels 输出条数 |
 |---|---|---|
-| site.cpp | site.o | site |
-| compare.cpp | compare.o、info.o | compare、info |
-| receiver.cpp | receiver.o | 所有 |
-| log.h | 全部四个 | 所有 |
+| `stage-0002` | 采集来源，保留分步和增量编译 | 3 / 3 |
+| `reference/stage-0003` | 缺省模块名、Debug 与 Trace 编译期裁剪 | 3 / 1 |
+| `reference/stage-0004` | 执行标记与撤销提示 | 3 / 1，另测 marks |
 
+第 3 笔参考提交的父提交是第 2 笔。第 4 笔参考提交接在第 3 笔后。下面的命令只看变化，不会切换当前源码。
 
-## 版本和部署
+```bash
+git fetch origin --tags
+git diff stage-0002 reference/stage-0003 -- timeline/base rust-timeline/src
+git diff reference/stage-0003 reference/stage-0004 -- timeline/demo rust-timeline/src tests
+```
 
-日常开发使用 main。固定实验用 stage-0002、stage-0003、stage-0004 标签。各标签保留对应阶段的构建方式，分步编译在 C++ 第 2 笔引入。对照时选择同一个标签。阶段编号按上游提交顺序排列，公开仓库从经过整理的源码快照起步。
+自己实现时可先运行 `git switch -c learn/0003`，再写代码并执行 `make test`。若要采用参考实现，在干净的学习分支执行 `git cherry-pick reference/stage-0003`，保留并核对自己的改动；学到第 4 笔后再接第 4 笔。合并回 main 时避免重复应用同一笔。不要整目录覆盖已有工作。
 
-`make pi` 只构建 ARM64 应用包，需要额外的交叉工具链。`make deploy DEPLOY_HOST=pi-lab` 会连接指定主机并替换此项目已登记的部署目录，详情见 [BUILD.md](BUILD.md)。请使用自己的 SSH 别名。
+旧工程的六个公开快照原样保存在 `archive/cpp/stage-0002` 至 `archive/cpp/stage-0004` 和 `archive/rust/stage-0002` 至 `archive/rust/stage-0004`。它们用于查阅原始历史，C++ 早期快照的构建规则和当前实现不同。
 
 ## 许可
 
-原作者 Hevake Lee 的 cpp-tbox 代码及构建规则遵循 [上游 MIT 许可](LICENSE)。本仓库新增的示例与构建支持也按 [MIT](LICENSE-MIT) 发布。
+新增代码使用 [MIT](LICENSE)。上游 cpp-tbox 的代码和构建思路保留 [Hevake Lee 的许可和署名](timeline/LICENSE)。
