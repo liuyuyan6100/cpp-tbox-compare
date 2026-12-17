@@ -1,6 +1,6 @@
 # rust-timeline · Rust 日志重构
 
-沿 [cpp-tbox 第 2 笔](https://github.com/cpp-main/cpp-tbox/commit/b41d72a9de73922549a864f54a719bfbed935f3d) 的提交顺序，观察一条日志如何采集调用位置、传递等级并输出。第 2 笔用 Record 和 Sink 表达日志记录及其接收接口，示例提供控制台实现。
+沿 [cpp-tbox 第 3 笔](https://github.com/cpp-main/cpp-tbox/commit/ebac493405e99e2bfc9f23f677f614110cf5ca4b) 的提交顺序，观察一条日志如何采集调用位置、传递等级并输出。第 3 笔引入编译期等级裁剪。
 
 [另一种语言的同期实现](../timeline/) · [编译与交叉部署](BUILD.md)
 
@@ -12,11 +12,11 @@
 make compile
 make run
 make test
-.build/native/stage-2/compare levels
-.build/native/stage-2/info levels
+.build/native/stage-3/compare levels
+.build/native/stage-3/info levels
 ```
 
-运行示例时，先看到 origin，再看到 relay，两条日志正文均为 value=7。两个 levels 命令都应输出 Info、Debug、Trace。
+运行示例时，先看到 origin，再看到 relay，两条日志正文均为 value=7。默认配置输出 Info、Debug、Trace，关闭调试等级后只输出 Info。
 
 ## 阅读顺序
 
@@ -33,6 +33,10 @@ make test
 | 怎么验证替换成本 | 教学接收器负责输出 | examples 使用控制台，tests 使用内存，库不依赖两者 |
 
 这一步只做来源记录，不追踪上层业务链。Rust 显式传入函数标识，可能误填。Record 只在同步调用时借用参数，异步存储需要重新决定所有权。内置输出策略留到出现相关需求时再讨论。
+
+## 第 3 笔增加编译期裁剪
+
+保留六个等级和输出接口。模块名允许缺省，接收器决定如何显示空值。Rust 不复刻 C++ 的预处理警告。Cargo 的 debug-log 和 trace-log 决定调用是否保留，关闭的调用不求值格式参数。测试分别检查默认、仅 Debug 和只到 Info 的配置。
 
 
 ## 版本和部署

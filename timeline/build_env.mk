@@ -7,7 +7,7 @@ export LD_LIBRARY_PATH := $(TOOLCHAIN_DIR)/usr/lib/x86_64-linux-gnu$(if $(LD_LIB
 endif
 
 PLATFORM := $(if $(strip $(TOOLCHAIN_BIN_PREFIX)),$(patsubst %-,%,$(notdir $(TOOLCHAIN_BIN_PREFIX))),native)
-OUT := .build/$(PLATFORM)/stage-2
+OUT := .build/$(PLATFORM)/stage-3
 .DEFAULT_GOAL := all
 # compile 生成对象和可执行程序，rootfs 生成应用目录，package 再输出压缩包。
 .NOTPARALLEL:

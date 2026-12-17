@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / '.build'
 DIST = ROOT / 'dist'
 APP = 'cpp-timeline'
-STAGE = 'stage-2'
-BASE = 'b41d72a9de73922549a864f54a719bfbed935f3d'
+STAGE = 'stage-3'
+BASE = 'ebac493405e99e2bfc9f23f677f614110cf5ca4b'
 BINARIES = ['compare', 'info', 'site']
 IGNORE = {BUILD: '*\n', DIST: '# tbox application packages\n*\n'}
 

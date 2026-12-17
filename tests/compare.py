@@ -50,7 +50,7 @@ class CompareLogs(unittest.TestCase):
         for project in (CPP, RUST):
             for exe in ('compare', 'info'):
                 with self.subTest(project=project.name, exe=exe):
-                    expected = levels[:1] if N >= 3 and exe == 'info' else levels
+                    expected = levels[:1] if exe == 'info' else levels
                     self.assertEqual(records(project, exe, 'levels'), expected)
 
 

@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / '.build'
 DIST = ROOT / 'dist'
 APP = 'rust-timeline'
-STAGE = 'stage-2'
-BASE = '63f691ce0b2600ac67916fdde682f915ad8ec4bb'
+STAGE = 'stage-3'
+BASE = '7adb6a08030dcdc9e3115296ae24ad72eb36d997'
 BINARIES = ['compare', 'info']
 IGNORE = {BUILD: '*\n', DIST: '# tbox application packages\n*\n'}
 

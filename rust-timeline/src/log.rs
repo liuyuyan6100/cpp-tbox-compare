@@ -14,7 +14,7 @@ pub enum Level {
 
 /// 一次调用的上下文。正文仅在本次同步调用期间借用。
 pub struct Record<'a> {
-    pub module: &'a str,
+    pub module: Option<&'a str>,
     pub function: &'static str,
     pub file: &'static str,
     pub line: u32,
@@ -30,10 +30,19 @@ pub trait Sink {
 /// 文件和行号取自调用处。函数标识由调用者提供，编译器只检查它是否存在。
 #[macro_export]
 macro_rules! record {
-    ($sink:expr, $module:expr, $site:ident, $level:ident, $($arg:tt)+) => {{
+    ($sink:expr, $module:expr, $site:ident, Debug, $($arg:tt)+) => {
+        $crate::__debug_record!($sink, $module, $site, $($arg)+)
+    };
+    ($sink:expr, $module:expr, $site:ident, Trace, $($arg:tt)+) => {
+        $crate::__trace_record!($sink, $module, $site, $($arg)+)
+    };
+    ($sink:expr, $module:expr, $site:ident, $level:ident, $($arg:tt)+) => {
+        $crate::record!(@emit $sink, $module, $site, $level, $($arg)+)
+    };
+    (@emit $sink:expr, $module:expr, $site:ident, $level:ident, $($arg:tt)+) => {{
         let _ = $site;
         $crate::log::Sink::write(&mut $sink, $crate::log::Record {
-            module: $module,
+            module: ($module).into(),
             function: stringify!($site),
             file: file!(),
             line: line!(),
@@ -41,4 +50,36 @@ macro_rules! record {
             message: format_args!($($arg)+),
         });
     }};
+}
+
+#[doc(hidden)]
+#[cfg(feature = "debug-log")]
+#[macro_export]
+macro_rules! __debug_record {
+    ($sink:expr, $module:expr, $site:ident, $($arg:tt)+) => {
+        $crate::record!(@emit $sink, $module, $site, Debug, $($arg)+)
+    };
+}
+
+#[doc(hidden)]
+#[cfg(not(feature = "debug-log"))]
+#[macro_export]
+macro_rules! __debug_record {
+    ($($unused:tt)*) => {{}};
+}
+
+#[doc(hidden)]
+#[cfg(feature = "trace-log")]
+#[macro_export]
+macro_rules! __trace_record {
+    ($sink:expr, $module:expr, $site:ident, $($arg:tt)+) => {
+        $crate::record!(@emit $sink, $module, $site, Trace, $($arg)+)
+    };
+}
+
+#[doc(hidden)]
+#[cfg(not(feature = "trace-log"))]
+#[macro_export]
+macro_rules! __trace_record {
+    ($($unused:tt)*) => {{}};
 }

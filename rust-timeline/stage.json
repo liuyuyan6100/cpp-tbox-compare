@@ -1,5 +1,5 @@
 {
-  "cpp_number": 2,
-  "cpp_commit": "b41d72a9de73922549a864f54a719bfbed935f3d",
-  "change": "定义日志事件与接收接口，支持六个等级和来源定位"
+  "cpp_number": 3,
+  "cpp_commit": "ebac493405e99e2bfc9f23f677f614110cf5ca4b",
+  "change": "增加可选模块及 Debug、Trace 编译期裁剪"
 }

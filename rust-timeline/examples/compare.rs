@@ -7,7 +7,12 @@ impl Sink for Console {
     fn write(&mut self, r: Record<'_>) {
         println!(
             "{}|{}|{}|{}|{}|{}",
-            r.module, r.function, r.file, r.line, r.level as u8, r.message
+            r.module.unwrap_or("<none>"),
+            r.function,
+            r.file,
+            r.line,
+            r.level as u8,
+            r.message
         );
     }
 }
@@ -28,6 +33,7 @@ fn main() {
             record!(Console, "demo", main, Debug, "debug");
             record!(Console, "demo", main, Trace, "trace");
         }
+        Some("unnamed") => record!(Console, None, main, Info, "info"),
         _ => origin(),
     }
 }

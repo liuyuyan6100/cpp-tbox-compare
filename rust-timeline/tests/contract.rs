@@ -37,11 +37,43 @@ fn source_location() {
             assert_eq!(r.file, file!());
             assert_eq!(r.line, self.0);
             assert_eq!(r.function, "source_location");
-            assert_eq!(r.module, "demo");
+            assert_eq!(r.module, Some("demo"));
             self.0 = 0;
         }
     }
     let mut check = Check(line!() + 1);
     record!(check, "demo", source_location, Info, "hello");
     assert_eq!(check.0, 0);
+}
+
+#[test]
+fn filtered_arguments_are_not_evaluated() {
+    let mut rows = Memory::default();
+    let calls = std::cell::Cell::new(0u8);
+    record!(
+        rows,
+        None,
+        filtered_arguments_are_not_evaluated,
+        Info,
+        "keep"
+    );
+    record!(
+        rows,
+        None,
+        filtered_arguments_are_not_evaluated,
+        Debug,
+        "{:?}",
+        calls.set(calls.get() + 1)
+    );
+    record!(
+        rows,
+        None,
+        filtered_arguments_are_not_evaluated,
+        Trace,
+        "{:?}",
+        calls.set(calls.get() + 1)
+    );
+    let extra = u8::from(cfg!(feature = "debug-log")) + u8::from(cfg!(feature = "trace-log"));
+    assert_eq!(calls.get(), extra);
+    assert_eq!(rows.0.len(), 1 + usize::from(extra));
 }
