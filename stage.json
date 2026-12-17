@@ -1,0 +1,5 @@
+{
+  "cpp_number": 3,
+  "cpp_commit": "ebac493405e99e2bfc9f23f677f614110cf5ca4b",
+  "change": "增加可选模块及 Debug、Trace 编译期裁剪"
+}
