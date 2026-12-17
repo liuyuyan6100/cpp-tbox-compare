@@ -1,0 +1,13 @@
+*.a
+*.o
+tags
+test
+cscope.*
+
+/.build/
+/dist/
+__pycache__/
+.env
+*.pem
+*.key
+.vscode/
