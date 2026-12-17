@@ -1,0 +1,5 @@
+{
+  "cpp_number": 4,
+  "cpp_commit": "ddde19bc6482993a26b773b4237497667bdddd00",
+  "change": "复用日志通道增加执行标记与撤销提示"
+}
