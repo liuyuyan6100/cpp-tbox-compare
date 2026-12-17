@@ -34,6 +34,10 @@ fn main() {
             record!(Console, "demo", main, Trace, "trace");
         }
         Some("unnamed") => record!(Console, None, main, Info, "info"),
+        Some("marks") => {
+            rust_tbox::tag!(Console, "demo", main);
+            rust_tbox::undo!(Console, "demo", main);
+        }
         _ => origin(),
     }
 }

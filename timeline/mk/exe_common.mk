@@ -1,4 +1,4 @@
-# 参考 cpp-tbox 的对象与头文件依赖规则，适配本阶段的三个示例。
+# 参考 cpp-tbox 的对象与头文件依赖规则，适配本阶段的四个示例。
 .DEFAULT_GOAL := compile
 .DELETE_ON_ERROR:
 BIN_DIR := ../$(OUT)

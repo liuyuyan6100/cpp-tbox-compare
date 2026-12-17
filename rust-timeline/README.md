@@ -1,6 +1,6 @@
 # rust-timeline · Rust 日志重构
 
-沿 [cpp-tbox 第 3 笔](https://github.com/cpp-main/cpp-tbox/commit/ebac493405e99e2bfc9f23f677f614110cf5ca4b) 的提交顺序，观察一条日志如何采集调用位置、传递等级并输出。第 3 笔引入编译期等级裁剪。
+沿 [cpp-tbox 第 4 笔](https://github.com/cpp-main/cpp-tbox/commit/ddde19bc6482993a26b773b4237497667bdddd00) 的提交顺序，观察一条日志如何采集调用位置、传递等级并输出。第 4 笔增加执行标记与撤销提示。
 
 [另一种语言的同期实现](../timeline/) · [编译与交叉部署](BUILD.md)
 
@@ -12,8 +12,8 @@
 make compile
 make run
 make test
-.build/native/stage-3/compare levels
-.build/native/stage-3/info levels
+.build/native/stage-4/compare levels
+.build/native/stage-4/info levels
 ```
 
 运行示例时，先看到 origin，再看到 relay，两条日志正文均为 value=7。默认配置输出 Info、Debug、Trace，关闭调试等级后只输出 Info。
@@ -37,6 +37,10 @@ make test
 ## 第 3 笔增加编译期裁剪
 
 保留六个等级和输出接口。模块名允许缺省，接收器决定如何显示空值。Rust 不复刻 C++ 的预处理警告。Cargo 的 debug-log 和 trace-log 决定调用是否保留，关闭的调用不求值格式参数。测试分别检查默认、仅 Debug 和只到 Info 的配置。
+
+## 第 4 笔增加两个入口
+
+tag! 复用 Trace，undo! 复用 Warn。只关闭 Trace 时仍有撤销提示。上游还增加了 C 语言链接声明，本工程只对齐日志行为，不提供可变参数的 C ABI。
 
 
 ## 版本和部署

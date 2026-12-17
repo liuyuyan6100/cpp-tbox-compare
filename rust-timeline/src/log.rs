@@ -83,3 +83,17 @@ macro_rules! __trace_record {
 macro_rules! __trace_record {
     ($($unused:tt)*) => {{}};
 }
+
+#[macro_export]
+macro_rules! tag {
+    ($sink:expr, $module:expr, $site:ident) => {
+        $crate::record!($sink, $module, $site, Trace, "==> Run Here <==")
+    };
+}
+
+#[macro_export]
+macro_rules! undo {
+    ($sink:expr, $module:expr, $site:ident) => {
+        $crate::record!($sink, $module, $site, Warn, "!!! Undo !!!")
+    };
+}

@@ -54,5 +54,12 @@ class CompareLogs(unittest.TestCase):
                     self.assertEqual(records(project, exe, 'levels'), expected)
 
 
+    def test_marks(self):
+        expected = [('demo', 'main', 5, '==> Run Here <=='),
+                    ('demo', 'main', 2, '!!! Undo !!!')]
+        self.assertEqual(records(CPP, 'marks'), expected)
+        self.assertEqual(records(RUST, 'compare', 'marks'), expected)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -1,4 +1,4 @@
-# C++ 时间线 · 第 3 笔编译说明
+# C++ 时间线 · 第 4 笔编译说明
 
 从本目录启动。Makefile、build_env.mk、build.sh 和本页是本地构建支持。历史功能版本见 README.md。编译不需要课程工程、另一种语言的源码、Git 历史或网络。
 
@@ -42,20 +42,20 @@ cd ~/cpp-tbox-lab/cpp
 
 `.build` 与 `dist` 是生成目录，个人文件请放在其他位置。清理不会连接或修改树莓派。单独执行 rootfs 后，已有压缩包仍为上次打包的版本，需要新包时用 package 或 pi。
 
-当前阶段的交付目录为 `dist/aarch64-linux-gnu/stage-3/`。目录中有 rootfs 和对应的压缩包。只需传输压缩包，另附 .sha256 可在板上验证传输。应用位于 `rootfs/opt/cpp-timeline-stage-3/`，包含 bin、run.sh、VERSION、SHA256SUMS。归档从 opt 层开始，两个工程可以解压到同一目录各自运行。
+当前阶段的交付目录为 `dist/aarch64-linux-gnu/stage-4/`。目录中有 rootfs 和对应的压缩包。只需传输压缩包，另附 .sha256 可在板上验证传输。应用位于 `rootfs/opt/cpp-timeline-stage-4/`，包含 bin、run.sh、VERSION、SHA256SUMS。归档从 opt 层开始，两个工程可以解压到同一目录各自运行。
 
 在树莓派用户目录新建空文件夹，放入这两个文件后在该文件夹执行
 
 ```bash
-sha256sum -c cpp-timeline-stage-3-aarch64-linux-gnu.tar.gz.sha256
-tar -xzf cpp-timeline-stage-3-aarch64-linux-gnu.tar.gz
-cd opt/cpp-timeline-stage-3
+sha256sum -c cpp-timeline-stage-4-aarch64-linux-gnu.tar.gz.sha256
+tar -xzf cpp-timeline-stage-4-aarch64-linux-gnu.tar.gz
+cd opt/cpp-timeline-stage-4
 ./run.sh check
 ./run.sh
 ./run.sh levels
 ```
 
-C++ 另有 `./run.sh site`。
+C++ 另有 `./run.sh site`。本阶段可运行 `./run.sh marks`。
 此包是 Linux 用户态应用目录，依赖树莓派已有的 64 位 Linux、动态加载器和 glibc。可在用户目录运行，不需要 sudo。包中不含操作系统、内核、引导分区和编译工具。应用不修改系统文件。
 
 ## 日常命令
@@ -78,12 +78,12 @@ TOOLCHAIN_BIN_PREFIX=aarch64-linux-gnu- ./build.sh
 
 ## 运行和对照
 
-本机程序在 `.build/native/stage-3/`，交叉编译程序在 `.build/aarch64-linux-gnu/stage-3/`。可用以下命令核对架构。
+本机程序在 `.build/native/stage-4/`，交叉编译程序在 `.build/aarch64-linux-gnu/stage-4/`。可用以下命令核对架构。
 
 ```bash
-.build/native/stage-3/compare
-.build/native/stage-3/info levels
-file .build/aarch64-linux-gnu/stage-3/compare
+.build/native/stage-4/compare
+.build/native/stage-4/info levels
+file .build/aarch64-linux-gnu/stage-4/compare
 ```
 
 `compare` 展示 origin 和 relay 的日志来源。`info levels` 用相同的 Info、Debug、Trace 输入检查编译期过滤。本阶段只保留 Info，预期一条输出。 文件和行号反映各自实际调用点。交叉编译生成的程序需传到目标设备运行，仅显式使用 deploy 时才连接设备。切换阶段后请重新编译。
@@ -91,3 +91,5 @@ file .build/aarch64-linux-gnu/stage-3/compare
 ## C++ 的构建边界
 
 需要 GNU Make 和支持 C++11 的 g++。前缀拼接 g++ 得到交叉编译器。开发包和链接库由工具链提供。此阶段上游只声明 LogPrintfFunc，demo/receiver.cpp 实现控制台输出，demo/compare.cpp 是应用入口，demo/site.cpp 是另一组调用示例。它们与原始 base/include/tbox/log.h 分开保存。
+
+本阶段可执行 `.build/native/stage-4/marks` 观察 Trace 与 Warn 标记。

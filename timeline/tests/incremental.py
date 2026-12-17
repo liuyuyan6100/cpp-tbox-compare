@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROGRAMS = {"compare", "info", "site"}
+PROGRAMS = {"compare", "info", "site", "marks"}
 ALL = PROGRAMS | {"receiver"}
 
 
@@ -28,6 +28,7 @@ with tempfile.TemporaryDirectory() as work:
     check(root, ALL, PROGRAMS)
     check(root, [], [])
     for name, targets, links in [
+        ("demo/marks.cpp", {"marks"}, {"marks"}),
         ("demo/site.cpp", {"site"}, {"site"}),
         ("demo/compare.cpp", {"compare", "info"}, {"compare", "info"}),
         ("demo/receiver.cpp", {"receiver"}, PROGRAMS),

@@ -1,6 +1,6 @@
 # cpp-timeline · C++ 原生构建
 
-沿 [cpp-tbox 第 3 笔](https://github.com/cpp-main/cpp-tbox/commit/ebac493405e99e2bfc9f23f677f614110cf5ca4b) 的提交顺序，观察一条日志如何采集调用位置、传递等级并输出。第 3 笔引入编译期等级裁剪。
+沿 [cpp-tbox 第 4 笔](https://github.com/cpp-main/cpp-tbox/commit/ddde19bc6482993a26b773b4237497667bdddd00) 的提交顺序，观察一条日志如何采集调用位置、传递等级并输出。第 4 笔增加执行标记与撤销提示。
 
 [另一种语言的同期实现](../rust-timeline/) · [编译与交叉部署](BUILD.md)
 
@@ -14,8 +14,8 @@ make link
 make test-incremental
 make run
 make test
-.build/native/stage-3/compare levels
-.build/native/stage-3/info levels
+.build/native/stage-4/compare levels
+.build/native/stage-4/info levels
 ```
 
 运行示例时，先看到 origin，再看到 relay，两条日志正文均为 value=7。默认配置输出 Info、Debug、Trace，关闭调试等级后只输出 Info。

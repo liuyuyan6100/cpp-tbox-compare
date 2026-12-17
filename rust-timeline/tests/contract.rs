@@ -77,3 +77,22 @@ fn filtered_arguments_are_not_evaluated() {
     assert_eq!(calls.get(), extra);
     assert_eq!(rows.0.len(), 1 + usize::from(extra));
 }
+
+#[test]
+fn trace_marker_follows_trace_feature_but_undo_is_always_a_warning() {
+    let mut rows = Memory::default();
+    rust_tbox::tag!(
+        rows,
+        None,
+        trace_marker_follows_trace_feature_but_undo_is_always_a_warning
+    );
+    rust_tbox::undo!(
+        rows,
+        None,
+        trace_marker_follows_trace_feature_but_undo_is_always_a_warning
+    );
+    if cfg!(feature = "trace-log") {
+        assert_eq!(rows.0.remove(0), (Level::Trace, "==> Run Here <==".into()));
+    }
+    assert_eq!(rows.0, [(Level::Warn, "!!! Undo !!!".into())]);
+}
